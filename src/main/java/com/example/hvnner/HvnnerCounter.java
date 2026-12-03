@@ -42,7 +42,7 @@ public class HvnnerCounter implements ClientModInitializer {
                 visible = !visible;
                 save();
                 if (client.player != null) {
-                    client.player.sendOverlayMessage(Component.literal("Hvnner counter " + (visible ? "ON" : "OFF")));
+                    client.player.sendOverlayMessage(Component.literal("hvnner counter " + (visible ? "ON" : "OFF")));
                 }
             }
         });
@@ -50,7 +50,7 @@ public class HvnnerCounter implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("counter"), (graphics, delta) -> {
             if (visible) {
                 var font = Minecraft.getInstance().font;
-                String text = "Hvnner placed: " + count;
+                String text = "hvnner chests: " + count;
                 int x = corner == 1 || corner == 2 ? graphics.guiWidth() - font.width(text) - 5 : 5;
                 int y = corner >= 2 ? graphics.guiHeight() - font.lineHeight - 5 : 5;
                 graphics.text(font, text, x, y, 0xFFFFFFFF, true);
