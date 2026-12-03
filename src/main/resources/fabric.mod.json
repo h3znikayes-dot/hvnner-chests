@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "hvnner-counter",
+  "version": "1.0.0",
+  "name": "Hvnner Counter",
+  "description": "Counts placed items with 'hvnner' in their name. Press H to toggle.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.hvnner.HvnnerCounter"] },
+  "mixins": ["hvnner-counter.mixins.json"],
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}
