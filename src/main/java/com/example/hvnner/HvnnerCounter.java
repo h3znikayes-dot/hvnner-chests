@@ -20,6 +20,7 @@ public class HvnnerCounter implements ClientModInitializer {
     private static final Path SAVE = FabricLoader.getInstance().getConfigDir().resolve("hvnner-counter.txt");
     private static int count;
     private static boolean visible = true;
+    private static int corner; // 0 top left, 1 top right, 2 bottom right, 3 bottom left
 
     @Override
     public void onInitializeClient() {
@@ -29,7 +30,14 @@ public class HvnnerCounter implements ClientModInitializer {
         KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.hvnner-counter.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category));
 
+        KeyMapping move = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.hvnner-counter.move", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (move.consumeClick()) {
+                corner = (corner + 1) % 4;
+                save();
+            }
             while (toggle.consumeClick()) {
                 visible = !visible;
                 save();
@@ -41,7 +49,11 @@ public class HvnnerCounter implements ClientModInitializer {
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("counter"), (graphics, delta) -> {
             if (visible) {
-                graphics.text(Minecraft.getInstance().font, "Hvnner placed: " + count, 5, 5, 0xFFFFFFFF, true);
+                var font = Minecraft.getInstance().font;
+                String text = "Hvnner placed: " + count;
+                int x = corner == 1 || corner == 2 ? graphics.guiWidth() - font.width(text) - 5 : 5;
+                int y = corner >= 2 ? graphics.guiHeight() - font.lineHeight - 5 : 5;
+                graphics.text(font, text, x, y, 0xFFFFFFFF, true);
             }
         });
     }
@@ -55,13 +67,14 @@ public class HvnnerCounter implements ClientModInitializer {
         return Identifier.fromNamespaceAndPath("hvnner-counter", path);
     }
 
-    // File format: "<count> <visible>"
+    // File format: "<count> <visible> <corner>"
     private static void load() {
         if (!Files.exists(SAVE)) return;
         try {
             String[] parts = Files.readString(SAVE).trim().split(" ");
             count = Integer.parseInt(parts[0]);
             visible = parts.length < 2 || Boolean.parseBoolean(parts[1]);
+            if (parts.length > 2) corner = Math.floorMod(Integer.parseInt(parts[2]), 4);
         } catch (IOException | NumberFormatException e) {
             System.err.println("[hvnner-counter] Could not load: " + e);
         }
@@ -69,7 +82,7 @@ public class HvnnerCounter implements ClientModInitializer {
 
     private static void save() {
         try {
-            Files.writeString(SAVE, count + " " + visible);
+            Files.writeString(SAVE, count + " " + visible + " " + corner);
         } catch (IOException e) {
             System.err.println("[hvnner-counter] Could not save: " + e);
         }
