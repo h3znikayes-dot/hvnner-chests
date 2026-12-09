@@ -24,6 +24,7 @@ public class HvnnerCounter implements ClientModInitializer {
     private static int broken;
     private static boolean visible = true;
     private static boolean brokenVisible = true;
+    private static long resetArmedUntil;
     private static int corner; // 0 top left, 1 top right, 2 bottom right, 3 bottom left
 
     @Override
@@ -35,6 +36,8 @@ public class HvnnerCounter implements ClientModInitializer {
                 "key.hvnner-counter.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category));
         KeyMapping toggleBroken = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.hvnner-counter.toggle_broken", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
+        KeyMapping reset = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.hvnner-counter.reset_broken", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
         KeyMapping move = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.hvnner-counter.move", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
 
@@ -48,6 +51,19 @@ public class HvnnerCounter implements ClientModInitializer {
                 save();
                 if (client.player != null) {
                     client.player.sendOverlayMessage(Component.literal("hvnner counter " + (visible ? "ON" : "OFF")));
+                }
+            }
+            while (reset.consumeClick()) {
+                if (client.player == null) continue;
+                long now = System.currentTimeMillis();
+                if (now <= resetArmedUntil) {
+                    broken = 0;
+                    resetArmedUntil = 0;
+                    save();
+                    client.player.sendOverlayMessage(Component.literal("blocks broken reset to 0"));
+                } else {
+                    resetArmedUntil = now + 3000;
+                    client.player.sendOverlayMessage(Component.literal("press again to reset blocks broken"));
                 }
             }
             while (toggleBroken.consumeClick()) {
