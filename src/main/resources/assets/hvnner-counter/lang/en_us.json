@@ -1,5 +1,6 @@
 {
   "key.category.hvnner-counter.main": "hvnner Counter",
-  "key.hvnner-counter.toggle": "Toggle hvnner Counter",
-  "key.hvnner-counter.move": "Move hvnner Counter"
+  "key.hvnner-counter.toggle": "Toggle hvnner chests counter",
+  "key.hvnner-counter.toggle_broken": "Toggle blocks broken counter",
+  "key.hvnner-counter.move": "Move counters"
 }
