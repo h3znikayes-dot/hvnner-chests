@@ -2,5 +2,6 @@
   "key.category.hvnner-counter.main": "hvnner Counter",
   "key.hvnner-counter.toggle": "Toggle hvnner chests counter",
   "key.hvnner-counter.toggle_broken": "Toggle blocks broken counter",
+  "key.hvnner-counter.reset_broken": "Reset blocks broken counter",
   "key.hvnner-counter.move": "Move counters"
 }
